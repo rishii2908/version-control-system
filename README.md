@@ -375,9 +375,9 @@ The test program verifies:
 - Integrity checking (detects corrupted objects)
 
 **📸 Screenshot 1A:** Output of `./test_objects` showing all tests passing.
-
+    ![1A](screenshots/1A.png)
 **📸 Screenshot 1B:** `find .pes/objects -type f` showing the sharded directory structure.
-
+    ![1B](screenshots/1B.png)
 ---
 
 ## Phase 2: Tree Objects
@@ -407,9 +407,9 @@ The test program verifies:
 - Deterministic serialization (same entries in any order → identical output)
 
 **📸 Screenshot 2A:** Output of `./test_tree` showing all tests passing.
-
+     ![2A](screenshots/2A.png)
 **📸 Screenshot 2B:** Pick a tree object from `find .pes/objects -type f` and run `xxd .pes/objects/XX/YYY... | head -20` to show the raw binary format.
-
+     ![2B](screenshots/2B.png)
 ---
 
 ## Phase 3: The Index (Staging Area)
@@ -465,9 +465,9 @@ cat .pes/index    # Human-readable text format
 ```
 
 **📸 Screenshot 3A:** Run `./pes init`, `./pes add file1.txt file2.txt`, `./pes status` — show the output.
-
+   ![3A](screenshots/3A.png)
 **📸 Screenshot 3B:** `cat .pes/index` showing the text-format index with your entries.
-
+   ![3B](screenshots/3B.png)
 ---
 
 ## Phase 4: Commits and History
@@ -516,11 +516,11 @@ make test-integration
 ```
 
 **📸 Screenshot 4A:** Output of `./pes log` showing three commits with hashes, authors, timestamps, and messages.
-
+   ![4A](screenshots/4A.png)
 **📸 Screenshot 4B:** `find .pes -type f | sort` showing object store growth after three commits.
-
+   ![4B](screenshots/4B.png)
 **📸 Screenshot 4C:** `cat .pes/refs/heads/main` and `cat .pes/HEAD` showing the reference chain.
-
+   ![4C](screenshots/4C.png)
 ---
 
 ## Phase 5 & 6: Analysis-Only Questions
@@ -530,17 +530,17 @@ The following questions cover filesystem concepts beyond the implementation scop
 ### Branching and Checkout
 
 **Q5.1:** A branch in Git is just a file in `.git/refs/heads/` containing a commit hash. Creating a branch is creating a file. Given this, how would you implement `pes checkout <branch>` — what files need to change in `.pes/`, and what must happen to the working directory? What makes this operation complex?
-
+A branch is a file storing commit hash.Checkout updates HEAD and changes the woring directory to match the selected branch.It is complex due to possible conflicts and uncommitted changes
 **Q5.2:** When switching branches, the working directory must be updated to match the target branch's tree. If the user has uncommitted changes to a tracked file, and that file differs between branches, checkout must refuse. Describe how you would detect this "dirty working directory" conflict using only the index and the object store.
-
+Compare working directory files with the index and object store.If the differences exist in the tracked files,the working directory is dirty and checkout should be blocked
 **Q5.3:** "Detached HEAD" means HEAD contains a commit hash directly instead of a branch reference. What happens if you make commits in this state? How could a user recover those commits?
-
+Detached HEAD means commits are not linked to a branch.Such commits can be lost unless anew branch is created to referencce them
 ### Garbage Collection and Space Reclamation
 
 **Q6.1:** Over time, the object store accumulates unreachable objects — blobs, trees, or commits that no branch points to (directly or transitively). Describe an algorithm to find and delete these objects. What data structure would you use to track "reachable" hashes efficiently? For a repository with 100,000 commits and 50 branches, estimate how many objects you'd need to visit.
-
+Traverse all commits from branch heads using DFS nad mark reachable objects using a hash set.Delete all unmarked objects.
 **Q6.2:** Why is it dangerous to run garbage collection concurrently with a commit operation? Describe a race condition where GC could delete an object that a concurrent commit is about to reference. How does Git's real GC avoid this?
-
+GC during commit can delete objects being used,causing inconsistency.Git avoids this using locking and safe deletion mechanisms.
 ---
 
 ## Submission Checklist
